@@ -1,0 +1,71 @@
+name: Build Ahlawy Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter (Stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Setup Python & Pillow for Android Config
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow
+
+      - name: Download Official Cairo Arabic Fonts (with built-in fallback)
+        run: |
+          mkdir -p assets/fonts
+          for f in Cairo-Regular.ttf Cairo-SemiBold.ttf Cairo-Bold.ttf Cairo-ExtraBold.ttf; do
+            curl -fsSL "https://github.com/google/fonts/raw/main/ofl/cairo/static/$f" -o "assets/fonts/${f}.dl" || true
+            if [ -s "assets/fonts/${f}.dl" ] && [ $(wc -c < "assets/fonts/${f}.dl") -gt 20000 ]; then
+              mv "assets/fonts/${f}.dl" "assets/fonts/$f"
+              echo "Updated $f from Google Fonts"
+            else
+              rm -f "assets/fonts/${f}.dl"
+              echo "Using bundled Arabic font fallback for $f"
+            fi
+          done
+
+      - name: Generate Android Platform Skeleton
+        run: flutter create --platforms=android --org com.romanywadie --project-name ahlawy_news .
+
+      - name: Configure App Name, Permissions & Launcher Icons
+        run: python3 tool/configure_android.py
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Static Code Analysis
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Prepare APK Artifact
+        run: cp build/app/outputs/flutter-apk/app-release.apk Ahlawy-v1.0.apk
+
+      - name: Upload Ahlawy APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ahlawy-APK-v1.0
+          path: Ahlawy-v1.0.apk
+          retention-days: 30
