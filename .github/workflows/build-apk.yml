@@ -50,11 +50,11 @@ jobs:
           flutter create --platforms=android --org com.romanywadie --project-name ahlawy_news .
           rm -rf test
 
-      - name: Configure App Name, Permissions & Launcher Icons
-        run: python3 tool/configure_android.py
-
       - name: Install Dependencies
         run: flutter pub get
+
+      - name: Configure App Name, Permissions, Media3 Video Engine & Icons
+        run: python3 tool/configure_android.py
 
       - name: Static Code Analysis
         run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
@@ -63,11 +63,11 @@ jobs:
         run: flutter build apk --release
 
       - name: Prepare APK Artifact
-        run: cp build/app/outputs/flutter-apk/app-release.apk Ahlawy-v1.0.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk Ahlawy-v2.0.apk
 
       - name: Upload Ahlawy APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ahlawy-APK-v1.0
-          path: Ahlawy-v1.0.apk
+          name: Ahlawy-APK-v2.0
+          path: Ahlawy-v2.0.apk
           retention-days: 30
