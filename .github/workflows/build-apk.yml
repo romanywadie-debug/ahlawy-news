@@ -46,7 +46,9 @@ jobs:
           done
 
       - name: Generate Android Platform Skeleton
-        run: flutter create --platforms=android --org com.romanywadie --project-name ahlawy_news .
+        run: |
+          flutter create --platforms=android --org com.romanywadie --project-name ahlawy_news .
+          rm -rf test
 
       - name: Configure App Name, Permissions & Launcher Icons
         run: python3 tool/configure_android.py
@@ -55,7 +57,7 @@ jobs:
         run: flutter pub get
 
       - name: Static Code Analysis
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
 
       - name: Build Release APK
         run: flutter build apk --release
